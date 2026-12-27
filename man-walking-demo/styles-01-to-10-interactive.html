@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10 Animation Styles Demo — Courtyard Walk (01–10)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    canvas { display: block; image-rendering: auto; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+    <!-- Top Header & Controls -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight">Courtyard Walk — 10 Animation Styles (01–10)</h1>
+          <p class="text-xs text-[var(--muted-foreground)]">Dignified Muslim men walking calmly along a sunlit sandstone courtyard. Click any style to expand or compare side by side.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnGallery" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Gallery (01–10)</button>
+          <button id="btnCompare" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">Side-by-Side Compare</button>
+        </div>
+      </div>
+
+      <!-- Minimal Unobtrusive Controls -->
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-[var(--card-border)] text-xs">
+        <button id="btnPlay" class="px-3 py-1.5 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer min-w-[74px]">Pause</button>
+
+        <label class="flex items-center gap-1.5 cursor-pointer select-none">
+          <input id="chkSlowMo" type="checkbox" class="accent-[var(--primary)]" />
+          <span>Slow-Motion (0.35×)</span>
+        </label>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)]">Pace:</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden" id="paceGroup">
+            <button data-pace="slow" class="px-2.5 py-1 bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">Slow</button>
+            <button data-pace="natural" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Natural</button>
+            <button data-pace="brisk" class="px-2.5 py-1 bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">Brisk</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)]">Cast:</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden" id="castGroup">
+            <button data-cast="single" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Single Lead Man</button>
+            <button data-cast="trio" class="px-2.5 py-1 bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">All Three Men</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[var(--muted-foreground)]">Framing:</span>
+          <div class="inline-flex rounded-md border border-[var(--border)] overflow-hidden" id="frameGroup">
+            <button data-frame="wide" class="px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">Wide (16:9)</button>
+            <button data-frame="tall" class="px-2.5 py-1 bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer">Tall Mobile (9:16)</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Gallery Grid View -->
+    <main id="galleryView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3"></main>
+
+    <!-- Expanded Focus / Side-by-Side Compare View -->
+    <section id="detailView" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btnBack" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] font-medium cursor-pointer">← Back to Gallery</button>
+          <label class="flex items-center gap-1.5">
+            <span class="text-[var(--muted-foreground)]">Primary Style:</span>
+            <select id="selLeft" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2 py-1 text-xs"></select>
+          </label>
+          <label id="wrapRight" class="flex items-center gap-1.5 hidden">
+            <span class="text-[var(--muted-foreground)]">Compare With:</span>
+            <select id="selRight" class="bg-[var(--background)] border border-[var(--border)] rounded-md px-2 py-1 text-xs"></select>
+          </label>
+        </div>
+        <button id="btnToggleCompareMode" class="px-3 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] font-medium cursor-pointer">Compare Side-by-Side</button>
+      </div>
+
+      <div id="stageGrid" class="grid grid-cols-1 gap-3">
+        <div id="paneLeft" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="titleLeft" class="text-sm font-semibold"></span>
+            <span id="badgeLeft" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex justify-center bg-black/20 rounded-lg overflow-hidden">
+            <canvas id="canvasLeft" class="max-w-full"></canvas>
+          </div>
+          <p id="noteLeft" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div id="paneRight" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="titleRight" class="text-sm font-semibold"></span>
+            <span id="badgeRight" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <div class="flex justify-center bg-black/20 rounded-lg overflow-hidden">
+            <canvas id="canvasRight" class="max-w-full"></canvas>
+          </div>
+          <p id="noteRight" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STYLES = [
+      { id: 1, num: '01', name: 'Watercolor & Gouache Storybook', note: 'Soft pigment washes, textured paper grain, delicate inked edges, and fluid organic motion.' },
+      { id: 2, num: '02', name: 'Cel-Shaded Anime Film', note: 'Expressive outlines, golden-hour rim light, crisp shadow blocks on cloth, and flowing hems.' },
+      { id: 3, num: '03', name: '2D Flat Vector (Kurzgesagt)', note: 'Saturated jewel tones, warm gradients, full human proportions, and silky explainer motion.' },
+      { id: 4, num: '04', name: 'Dark-Mode UI Documentary (Vox)', note: 'Moody charcoal-slate canvas, architectural floor grid, subtle callout pins, and rim-lit walk.' },
+      { id: 5, num: '05', name: 'Paper Cutout Stop-Motion', note: 'Layered matte cardstock, physical drop shadows, and authentic 8 fps tactile cadence.' },
+      { id: 6, num: '06', name: '2.5D Parallax Storybook', note: 'Deeply separated painted layers drifting at distinct speeds with warm haze and dust motes.' },
+      { id: 7, num: '07', name: 'Islamic Geometric & Arabesque', note: 'Symmetrical 8/12-point star lattices, gilded arches, stained-glass beams, and emerald-gold harmony.' },
+      { id: 8, num: '08', name: 'Minimalist Stick-Figure (Notebook)', note: 'Clean ink stick figures on ruled ivory paper with cap, beard, glasses, and tunic cues.' },
+      { id: 9, num: '09', name: '3D Isometric Diorama', note: 'Elevated sunlit sandstone tabletop slice with matte clay-stone sculpted figures and shadows.' },
+      { id: 10, num: '10', name: 'Comic / Graphic Novel Panel', note: 'Bold black ink outlines, halftone sunset sky, diagonal gutters, and graphic cast shadows.' }
+    ];
+
+    const state = {
+      playing: true,
+      slowMo: false,
+      pace: 'natural',      // slow | natural | brisk
+      cast: 'single',       // single | trio
+      framing: 'wide',      // wide | tall
+      view: 'gallery',      // gallery | detail
+      compare: false,
+      leftId: 1,
+      rightId: 5,
+      simTime: 0,
+      lastTs: performance.now()
+    };
+
+    const PACE_SPEED = { slow: 0.65, natural: 1.0, brisk: 1.45 };
+
+    // Character definitions (identical facial & clothing identity across all styles)
+    const CHARS = {
+      lead: {
+        role: 'lead', scale: 1.0, xOff: 0, yOff: 0, phaseOff: 0,
+        skin: '#c6906b', skinShadow: '#9e6c4c',
+        garment: '#4d613c', garmentShadow: '#354528', garmentHi: '#6b8256',
+        trousers: '#ebe4d1', trousersShadow: '#c7bea8',
+        cap: '#f5f2e9', capTrim: '#d4af37',
+        hair: '#1d1917', beardType: 'trimmed', glasses: false,
+        shoe: '#6a3e24', shoeType: 'sandal', cuffs: false
+      },
+      left: {
+        role: 'left', scale: 0.94, xOff: -125, yOff: -10, phaseOff: 1.15,
+        skin: '#cc9874', skinShadow: '#a47353',
+        garment: '#e4dac4', garmentShadow: '#bfb39a', garmentHi: '#f4eee0',
+        trousers: '#dcd1ba', trousersShadow: '#b8ac94',
+        cap: '#2e2c2a', capTrim: '#7a7268',
+        hair: '#5c5854', beardType: 'graying', glasses: true,
+        shoe: '#23201e', shoeType: 'loafer', cuffs: false
+      },
+      right: {
+        role: 'right', scale: 0.97, xOff: 122, yOff: -5, phaseOff: 2.35,
+        skin: '#cfa07d', skinShadow: '#a87b5b',
+        garment: '#435c73', garmentShadow: '#2b3f52', garmentHi: '#5f7e99',
+        trousers: '#e2dcd0', trousersShadow: '#beb7aa',
+        cap: '#34383d', capTrim: '#9ca3af',
+        hair: '#2b231e', beardType: 'stubble', glasses: false,
+        shoe: '#6f4528', shoeType: 'sandal', cuffs: true
+      }
+    };
+
+    // Articulated human walk-cycle kinematics (returns full 2-segment limbs & flowing hem angles)
+    function computePose(phase, scale) {
+      const s = scale;
+      const bob = Math.abs(Math.sin(phase)) * -6.5 * s;
+      const lean = 0.055;
+      const hip = { x: 0, y: bob };
+      const waist = { x: Math.sin(lean) * 28 * s, y: hip.y - Math.cos(lean) * 28 * s };
+      const shoulder = { x: Math.sin(lean) * 66 * s, y: hip.y - Math.cos(lean) * 66 * s };
+      const neckBase = { x: shoulder.x + 2 * s, y: shoulder.y - 6 * s };
+      const head = { x: neckBase.x + 3 * s, y: neckBase.y - 22 * s };
+
+      function leg(ph) {
+        const thighA = Math.sin(ph) * 0.42 + 0.04;
+        const kneeBend = Math.max(0, -Math.cos(ph)) * 0.62 + 0.08;
+        const shinA = thighA - kneeBend;
+        const L1 = 44 * s, L2 = 44 * s;
+        const knee = { x: hip.x + Math.sin(thighA) * L1, y: hip.y + Math.cos(thighA) * L1 };
+        const ankle = { x: knee.x + Math.sin(shinA) * L2, y: knee.y + Math.cos(shinA) * L2 };
+        const footLift = Math.max(0, -Math.cos(ph)) * 0.22;
+        const toe = { x: ankle.x + Math.cos(footLift) * 18 * s, y: ankle.y + 4 * s - Math.sin(footLift) * 6 * s };
+        const heel = { x: ankle.x - 5 * s, y: ankle.y + 4 * s };
+        return { thighA, shinA, knee, ankle, toe, heel };
+      }
+
+      function arm(ph) {
+        const upperA = Math.sin(ph) * 0.34 - 0.02;
+        const elbowBend = Math.max(0, Math.sin(ph)) * 0.32 + 0.18;
+        const foreA = upperA + elbowBend;
+        const L1 = 33 * s, L2 = 31 * s;
+        const elbow = { x: shoulder.x + Math.sin(upperA) * L1, y: shoulder.y + Math.cos(upperA) * L1 };
+        const hand = { x: elbow.x + Math.sin(foreA) * L2, y: elbow.y + Math.cos(foreA) * L2 };
+        return { elbow, hand };
+      }
+
+      return {
+        hip, waist, shoulder, neckBase, head,
+        legF: leg(phase),
+        legB: leg(phase + Math.PI),
+        armF: arm(phase + Math.PI),
+        armB: arm(phase)
+      };
+    }
+
+    // Tapered anatomical limb helper
+    function drawAnatSegment(ctx, a, b, w1, w2, fill, outlineCol, outlineW) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      ctx.beginPath();
+      ctx.moveTo(a.x + nx * w1 * 0.5, a.y + ny * w1 * 0.5);
+      ctx.lineTo(b.x + nx * w2 * 0.5, b.y + ny * w2 * 0.5);
+      ctx.arc(b.x, b.y, w2 * 0.5, Math.atan2(ny, nx), Math.atan2(-ny, -nx));
+      ctx.lineTo(a.x - nx * w1 * 0.5, a.y - ny * w1 * 0.5);
+      ctx.arc(a.x, a.y, w1 * 0.5, Math.atan2(-ny, -nx), Math.atan2(ny, nx));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (outlineCol && outlineW > 0) {
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = outlineW;
+        ctx.stroke();
+      }
+    }
+
+    // Static, locked facial features & head geometry (no morphing or drift)
+    function drawLockedHead(ctx, pose, ch, styleId, outlineCol, outlineW, rimCol) {
+      const s = ch.scale;
+      const hx = pose.head.x, hy = pose.head.y;
+
+      // Neck
+      drawAnatSegment(ctx, pose.neckBase, { x: hx - 1 * s, y: hy + 8 * s }, 11 * s, 10 * s, ch.skinShadow, outlineCol, outlineW * 0.8);
+
+      ctx.save();
+      ctx.translate(hx, hy);
+
+      // Cranium & calm jawline (facing right, subtle 3/4 profile)
+      ctx.beginPath();
+      ctx.moveTo(-11 * s, -10 * s);
+      ctx.quadraticCurveTo(-13 * s, 6 * s, -4 * s, 14 * s);
+      ctx.quadraticCurveTo(6 * s, 17 * s, 12 * s, 11 * s);
+      ctx.lineTo(14 * s, 2 * s);
+      ctx.lineTo(15.5 * s, 0); // defined nose bridge/tip
+      ctx.lineTo(13.5 * s, -4 * s);
+      ctx.quadraticCurveTo(13 * s, -16 * s, 0, -17 * s);
+      ctx.quadraticCurveTo(-10 * s, -17 * s, -11 * s, -10 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.skin;
+      ctx.fill();
+
+      // Cel/rim highlight on brow & nose if requested
+      if (rimCol) {
+        ctx.strokeStyle = rimCol;
+        ctx.lineWidth = 2.2 * s;
+        ctx.beginPath();
+        ctx.moveTo(8 * s, -14 * s);
+        ctx.quadraticCurveTo(14 * s, -5 * s, 15 * s, 0);
+        ctx.stroke();
+      }
+
+      if (outlineCol && outlineW > 0) {
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = outlineW;
+        ctx.stroke();
+      }
+
+      // Ear (consistent static placement)
+      ctx.fillStyle = ch.skinShadow;
+      ctx.beginPath();
+      ctx.ellipse(-6.5 * s, 1 * s, 2.8 * s, 4.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Beard / stubble contour (identical across frames & styles)
+      ctx.fillStyle = ch.hair;
+      if (ch.beardType === 'trimmed' || ch.beardType === 'graying') {
+        ctx.beginPath();
+        ctx.moveTo(-5 * s, 3 * s);
+        ctx.quadraticCurveTo(-4 * s, 14 * s, 4 * s, 16.5 * s);
+        ctx.quadraticCurveTo(11 * s, 16 * s, 13 * s, 8 * s);
+        ctx.lineTo(11.5 * s, 6.5 * s);
+        ctx.quadraticCurveTo(6 * s, 10 * s, -2 * s, 7 * s);
+        ctx.closePath();
+        ctx.fill();
+        // Mustache
+        ctx.fillRect(8 * s, 4.5 * s, 5.2 * s, 1.8 * s);
+      } else {
+        // Light stubble & neat mustache
+        ctx.globalAlpha *= 0.55;
+        ctx.beginPath();
+        ctx.moveTo(-3 * s, 6 * s);
+        ctx.quadraticCurveTo(3 * s, 15 * s, 12 * s, 10 * s);
+        ctx.lineTo(11 * s, 8 * s);
+        ctx.quadraticCurveTo(4 * s, 12 * s, -2 * s, 7 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillRect(8.5 * s, 4.5 * s, 5 * s, 1.8 * s);
+      }
+
+      // Calm eye & eyebrow
+      ctx.fillStyle = '#1a1512';
+      ctx.beginPath();
+      ctx.ellipse(8.5 * s, -2.5 * s, 1.8 * s, 1.2 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = ch.hair;
+      ctx.lineWidth = 1.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(5.5 * s, -6 * s);
+      ctx.quadraticCurveTo(8.5 * s, -7.2 * s, 11.5 * s, -5.8 * s);
+      ctx.stroke();
+
+      // Glasses for left companion
+      if (ch.glasses) {
+        ctx.strokeStyle = '#2b2623';
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeRect(5.2 * s, -5.2 * s, 6.8 * s, 4.8 * s);
+        ctx.beginPath();
+        ctx.moveTo(5.2 * s, -3 * s);
+        ctx.lineTo(-5 * s, -1.5 * s);
+        ctx.stroke();
+      }
+
+      // Kufi Cap (consistent placement)
+      ctx.beginPath();
+      ctx.moveTo(-12 * s, -8.5 * s);
+      ctx.quadraticCurveTo(-11 * s, -21 * s, 1 * s, -21.5 * s);
+      ctx.quadraticCurveTo(12.5 * s, -20.5 * s, 12.5 * s, -9.5 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.cap;
+      ctx.fill();
+      if (outlineCol && outlineW > 0) {
+        ctx.strokeStyle = outlineCol;
+        ctx.lineWidth = outlineW;
+        ctx.stroke();
+      }
+      // Cap embroidery band
+      ctx.strokeStyle = ch.capTrim;
+      ctx.lineWidth = 2.0 * s;
+      ctx.beginPath();
+      ctx.moveTo(-11.2 * s, -10.5 * s);
+      ctx.lineTo(11.8 * s, -11 * s);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Full realistic human figure renderer (used for Styles 01–07, 09–10)
+    function drawRealisticWalker(ctx, ch, pose, opts) {
+      const s = ch.scale;
+      const { outlineCol = null, outlineW = 0, rimCol = null, shadowAlpha = 0.28, monochrome = false } = opts;
+
+      ctx.save();
+      // Ground shadow
+      ctx.fillStyle = `rgba(25, 18, 10, ${shadowAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 92 * s, 26 * s, 6.5 * s, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 1. Back Arm
+      drawAnatSegment(ctx, pose.shoulder, pose.armB.elbow, 11 * s, 9 * s, ch.garmentShadow, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.armB.elbow, pose.armB.hand, 8.5 * s, 6.5 * s, ch.cuffs ? ch.skinShadow : ch.garmentShadow, outlineCol, outlineW);
+      ctx.fillStyle = ch.skinShadow;
+      ctx.beginPath(); ctx.arc(pose.armB.hand.x, pose.armB.hand.y, 4.2 * s, 0, Math.PI * 2); ctx.fill();
+
+      // 2. Back Leg + Shoe
+      drawAnatSegment(ctx, pose.hip, pose.legB.knee, 16 * s, 12.5 * s, ch.trousersShadow, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.legB.knee, pose.legB.ankle, 12 * s, 8.5 * s, ch.trousersShadow, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.legB.heel, pose.legB.toe, 7.5 * s, 6 * s, ch.shoe, outlineCol, outlineW);
+
+      // 3. Flowing Kurta / Thobe Lower Hem (back flap + front flap)
+      const hemLen = ch.role === 'left' ? 68 * s : 44 * s;
+      const backSway = Math.sin(pose.legB.thighA) * 20 * s - 8 * s;
+      const frontSway = Math.sin(pose.legF.thighA) * 22 * s + 10 * s;
+
+      ctx.beginPath();
+      ctx.moveTo(pose.hip.x - 13 * s, pose.hip.y - 4 * s);
+      ctx.lineTo(pose.hip.x + backSway - 14 * s, pose.hip.y + hemLen);
+      ctx.lineTo(pose.hip.x + frontSway + 14 * s, pose.hip.y + hemLen);
+      ctx.lineTo(pose.hip.x + 13 * s, pose.hip.y - 4 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.garmentShadow;
+      ctx.fill();
+      if (outlineCol && outlineW > 0) { ctx.strokeStyle = outlineCol; ctx.lineWidth = outlineW; ctx.stroke(); }
+
+      // 4. Front Leg + Shoe
+      drawAnatSegment(ctx, pose.hip, pose.legF.knee, 16.5 * s, 13 * s, ch.trousers, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.legF.knee, pose.legF.ankle, 12.5 * s, 8.8 * s, ch.trousers, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.legF.heel, pose.legF.toe, 7.5 * s, 6 * s, ch.shoe, outlineCol, outlineW);
+
+      // 5. Front Kurta / Thobe Skirt Panel (overlaps upper thighs cleanly)
+      ctx.beginPath();
+      ctx.moveTo(pose.waist.x - 12 * s, pose.waist.y);
+      ctx.lineTo(pose.hip.x - 13 * s, pose.hip.y + 4 * s);
+      ctx.quadraticCurveTo(pose.hip.x + frontSway * 0.4, pose.hip.y + hemLen * 0.5, pose.hip.x + frontSway + 13 * s, pose.hip.y + hemLen - 2 * s);
+      ctx.lineTo(pose.hip.x + backSway * 0.3 - 8 * s, pose.hip.y + hemLen - 2 * s);
+      ctx.lineTo(pose.hip.x - 12 * s, pose.hip.y + 2 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.garment;
+      ctx.fill();
+      if (outlineCol && outlineW > 0) { ctx.strokeStyle = outlineCol; ctx.lineWidth = outlineW; ctx.stroke(); }
+
+      // 6. Upper Torso & Shoulders
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulder.x - 15 * s, pose.shoulder.y);
+      ctx.lineTo(pose.shoulder.x + 15 * s, pose.shoulder.y);
+      ctx.lineTo(pose.hip.x + 13 * s, pose.hip.y + 4 * s);
+      ctx.lineTo(pose.hip.x - 13 * s, pose.hip.y + 4 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.garment;
+      ctx.fill();
+      if (rimCol) {
+        ctx.strokeStyle = rimCol; ctx.lineWidth = 2.5 * s;
+        ctx.beginPath(); ctx.moveTo(pose.shoulder.x + 14 * s, pose.shoulder.y); ctx.lineTo(pose.hip.x + 12.5 * s, pose.hip.y); ctx.stroke();
+      }
+      if (outlineCol && outlineW > 0) { ctx.strokeStyle = outlineCol; ctx.lineWidth = outlineW; ctx.stroke(); }
+
+      // Placket detail
+      ctx.strokeStyle = ch.garmentShadow;
+      ctx.lineWidth = 2 * s;
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulder.x + 5 * s, pose.shoulder.y + 2 * s);
+      ctx.lineTo(pose.waist.x + 4 * s, pose.waist.y + 4 * s);
+      ctx.stroke();
+
+      // 7. Head (locked static facial structure)
+      drawLockedHead(ctx, pose, ch, opts.styleId, outlineCol, outlineW, rimCol);
+
+      // 8. Front Arm
+      drawAnatSegment(ctx, pose.shoulder, pose.armF.elbow, 11.5 * s, 9.5 * s, ch.garment, outlineCol, outlineW);
+      drawAnatSegment(ctx, pose.armF.elbow, pose.armF.hand, 9 * s, 6.8 * s, ch.cuffs ? ch.skin : ch.garmentHi, outlineCol, outlineW);
+      ctx.fillStyle = ch.skin;
+      ctx.beginPath(); ctx.arc(pose.armF.hand.x, pose.armF.hand.y, 4.5 * s, 0, Math.PI * 2); ctx.fill();
+      if (outlineCol && outlineW > 0) { ctx.strokeStyle = outlineCol; ctx.lineWidth = outlineW * 0.7; ctx.stroke(); }
+
+      ctx.restore();
+    }
+
+    // Style 08: Intentional Minimalist Stick-Figure (Notebook)
+    function drawStickWalker(ctx, ch, pose) {
+      const s = ch.scale;
+      ctx.save();
+      ctx.strokeStyle = ch.role === 'left' ? '#1d4ed8' : '#1e293b';
+      ctx.lineWidth = 3.2 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Legs
+      ctx.beginPath();
+      ctx.moveTo(pose.hip.x, pose.hip.y); ctx.lineTo(pose.legB.knee.x, pose.legB.knee.y); ctx.lineTo(pose.legB.ankle.x, pose.legB.ankle.y); ctx.lineTo(pose.legB.toe.x, pose.legB.toe.y);
+      ctx.moveTo(pose.hip.x, pose.hip.y); ctx.lineTo(pose.legF.knee.x, pose.legF.knee.y); ctx.lineTo(pose.legF.ankle.x, pose.legF.ankle.y); ctx.lineTo(pose.legF.toe.x, pose.legF.toe.y);
+      ctx.stroke();
+
+      // Simple tunic silhouette outline
+      const hemY = ch.role === 'left' ? 56 * s : 38 * s;
+      ctx.beginPath();
+      ctx.moveTo(pose.shoulder.x - 8 * s, pose.shoulder.y + 4 * s);
+      ctx.lineTo(pose.hip.x - 11 * s, pose.hip.y + hemY);
+      ctx.lineTo(pose.hip.x + 12 * s, pose.hip.y + hemY);
+      ctx.lineTo(pose.shoulder.x + 8 * s, pose.shoulder.y + 4 * s);
+      ctx.closePath();
+      ctx.stroke();
+
+      // Spine & Arms
+      ctx.beginPath();
+      ctx.moveTo(pose.hip.x, pose.hip.y); ctx.lineTo(pose.shoulder.x, pose.shoulder.y);
+      ctx.moveTo(pose.shoulder.x, pose.shoulder.y); ctx.lineTo(pose.armB.elbow.x, pose.armB.elbow.y); ctx.lineTo(pose.armB.hand.x, pose.armB.hand.y);
+      ctx.moveTo(pose.shoulder.x, pose.shoulder.y); ctx.lineTo(pose.armF.elbow.x, pose.armF.elbow.y); ctx.lineTo(pose.armF.hand.x, pose.armF.hand.y);
+      ctx.stroke();
+
+      // Head + distinguishing cues (cap, beard, glasses)
+      const hx = pose.head.x, hy = pose.head.y;
+      ctx.fillStyle = '#fcf9ee';
+      ctx.beginPath(); ctx.arc(hx, hy, 13 * s, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Kufi cap cue
+      ctx.beginPath();
+      ctx.moveTo(hx - 12 * s, hy - 6 * s);
+      ctx.quadraticCurveTo(hx, hy - 20 * s, hx + 12 * s, hy - 6 * s);
+      ctx.closePath();
+      ctx.fillStyle = ch.role === 'lead' ? '#fcf9ee' : '#334155';
+      ctx.fill(); ctx.stroke();
+      // Beard / mustache cue
+      ctx.beginPath();
+      if (ch.beardType !== 'stubble') {
+        ctx.arc(hx + 3 * s, hy + 4 * s, 8 * s, 0.1, Math.PI * 0.75);
+      } else {
+        ctx.moveTo(hx + 6 * s, hy + 4 * s); ctx.lineTo(hx + 12 * s, hy + 4 * s);
+      }
+      ctx.stroke();
+      if (ch.glasses) {
+        ctx.strokeRect(hx + 2 * s, hy - 4 * s, 8 * s, 5 * s);
+      }
+      ctx.restore();
+    }
+
+    // Shared Courtyard Backdrop Renderer (adapted per style 01–10)
+    function drawCourtyard(ctx, W, H, styleId, scrollX, t, groundY) {
+      const s = Math.min(W / 640, H / 360);
+
+      // 1. Sky
+      if (styleId === 1) { // Watercolor
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#f4d9b0'); g.addColorStop(0.6, '#f9e7cb'); g.addColorStop(1, '#e8c499');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 2) { // Anime
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#2a4d7c'); g.addColorStop(0.55, '#e88b5a'); g.addColorStop(1, '#ffd996');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 3) { // Kurzgesagt
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#171a4a'); g.addColorStop(0.55, '#3b296a'); g.addColorStop(1, '#d96b43');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 4) { // Vox Dark
+        ctx.fillStyle = '#0f141c'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)'; ctx.lineWidth = 1;
+        const gx = (scrollX * 0.6) % (36 * s);
+        for (let x = -gx; x < W; x += 36 * s) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+        for (let y = 0; y < H; y += 36 * s) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      } else if (styleId === 5) { // Paper Cutout
+        ctx.fillStyle = '#f3e7d3'; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 6) { // 2.5D Parallax
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#30243d'); g.addColorStop(0.6, '#965458'); g.addColorStop(1, '#f3b06b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 7) { // Islamic Geometric
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#0a2e25'); g.addColorStop(0.65, '#134e40'); g.addColorStop(1, '#1c6352');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        // Rotating 12-point subtle star lattice in sky
+        ctx.save();
+        ctx.translate(W * 0.5, groundY * 0.42);
+        ctx.rotate(t * 0.05);
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.16)'; ctx.lineWidth = 1.5 * s;
+        for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 6); ctx.strokeRect(-95 * s, -95 * s, 190 * s, 190 * s); }
+        ctx.restore();
+      } else if (styleId === 8) { // Notebook
+        ctx.fillStyle = '#fcf9ee'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = 'rgba(100, 149, 237, 0.25)'; ctx.lineWidth = 1;
+        for (let y = 26 * s; y < H; y += 22 * s) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.32)';
+        ctx.beginPath(); ctx.moveTo(42 * s, 0); ctx.lineTo(42 * s, H); ctx.stroke();
+      } else if (styleId === 9) { // 3D Isometric
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#1e293b'); g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      } else if (styleId === 10) { // Comic
+        const g = ctx.createLinearGradient(0, 0, 0, groundY);
+        g.addColorStop(0, '#f97316'); g.addColorStop(1, '#fde047');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(185, 28, 28, 0.14)';
+        for (let x = 16 * s; x < W; x += 18 * s) {
+          for (let y = 16 * s; y < groundY; y += 18 * s) {
+            ctx.beginPath(); ctx.arc(x, y, 2.6 * s, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      // Skip standard horizon/arches for Isometric (drawn in its own 3D diorama slice)
+      if (styleId === 9) {
+        const tileW = 48 * s, tileH = 24 * s;
+        const off = (scrollX * 0.015) % 1;
+        ctx.save();
+        ctx.translate(W * 0.5, groundY - 25 * s);
+        for (let i = -7; i <= 7; i++) {
+          const p = i - off;
+          const tx = p * tileW, ty = p * tileH * 0.5;
+          ctx.fillStyle = i % 2 === 0 ? '#e6c999' : '#d8b680';
+          ctx.beginPath();
+          ctx.moveTo(tx, ty - 28 * s); ctx.lineTo(tx + 54 * s, ty - 1 * s);
+          ctx.lineTo(tx, ty + 26 * s); ctx.lineTo(tx - 54 * s, ty - 1 * s);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#b48d56';
+          ctx.beginPath();
+          ctx.moveTo(tx - 54 * s, ty - 1 * s); ctx.lineTo(tx, ty + 26 * s);
+          ctx.lineTo(tx, ty + 46 * s); ctx.lineTo(tx - 54 * s, ty + 19 * s);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      // 2. Distant Mosque Domes & Minarets (slow parallax)
+      const domeGap = 280 * s;
+      const domeOff = (scrollX * 0.15) % domeGap;
+      const domeCol = styleId === 4 ? 'rgba(148,163,184,0.16)' :
+                      styleId === 8 ? 'rgba(30,41,59,0.22)' :
+                      styleId === 7 ? 'rgba(212,175,55,0.22)' :
+                      styleId === 3 ? 'rgba(255,190,120,0.28)' : 'rgba(130, 88, 52, 0.25)';
+      ctx.fillStyle = domeCol;
+      for (let x = -domeOff - domeGap; x < W + domeGap; x += domeGap) {
+        if (styleId === 8) {
+          ctx.strokeStyle = domeCol; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(x + 90 * s, groundY - 68 * s, 32 * s, Math.PI, 0); ctx.stroke();
+          ctx.strokeRect(x + 135 * s, groundY - 120 * s, 10 * s, 60 * s);
+        } else {
+          ctx.beginPath(); ctx.arc(x + 90 * s, groundY - 68 * s, 34 * s, Math.PI, 0); ctx.fill();
+          ctx.fillRect(x + 56 * s, groundY - 68 * s, 68 * s, 40 * s);
+          ctx.fillRect(x + 138 * s, groundY - 125 * s, 11 * s, 95 * s);
+          ctx.beginPath(); ctx.arc(x + 143.5 * s, groundY - 125 * s, 6 * s, Math.PI, 0); ctx.fill();
+        }
+      }
+
+      // 3. Courtyard Sandstone Arches & Potted Olive Greenery (midground parallax)
+      const archGap = 155 * s;
+      const archOff = (scrollX * 0.55) % archGap;
+      if (styleId === 5) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.2)'; ctx.shadowBlur = 10 * s; ctx.shadowOffsetY = 5 * s;
+      }
+      for (let x = -archOff - archGap; x < W + archGap; x += archGap) {
+        const ax = x + 16 * s, aw = archGap - 28 * s, ah = 132 * s;
+        if (styleId === 8) {
+          ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8;
+          ctx.strokeRect(ax, groundY - ah, 14 * s, ah);
+          ctx.beginPath(); ctx.arc(ax + aw * 0.5, groundY - ah + 20 * s, aw * 0.36, Math.PI, 0); ctx.stroke();
+        } else {
+          const wallCol = styleId === 4 ? '#1e293b' :
+                          styleId === 3 ? '#c26d48' :
+                          styleId === 7 ? '#d4b475' :
+                          styleId === 10 ? '#eab308' : '#d8b482';
+          ctx.fillStyle = wallCol;
+          ctx.fillRect(ax, groundY - ah, 20 * s, ah);
+          ctx.fillRect(ax, groundY - ah - 18 * s, archGap, 24 * s);
+          ctx.beginPath();
+          ctx.moveTo(ax + 20 * s, groundY - ah + 42 * s);
+          ctx.quadraticCurveTo(ax + archGap * 0.5, groundY - ah - 16 * s, ax + archGap - 2 * s, groundY - ah + 42 * s);
+          ctx.lineTo(ax + archGap - 2 * s, groundY - ah);
+          ctx.lineTo(ax + 20 * s, groundY - ah);
+          ctx.closePath();
+          ctx.fill();
+          if (styleId === 10) { ctx.strokeStyle = '#000'; ctx.lineWidth = 2.5; ctx.strokeRect(ax, groundY - ah, 20 * s, ah); }
+
+          // Potted olive tree between arches
+          const px = ax + archGap * 0.52;
+          ctx.fillStyle = styleId === 4 ? '#334155' : '#8c4a27';
+          ctx.fillRect(px - 8 * s, groundY - 20 * s, 16 * s, 20 * s);
+          ctx.fillStyle = styleId === 4 ? '#14b8a6' : styleId === 7 ? '#10b981' : '#5e7a44';
+          ctx.beginPath(); ctx.arc(px, groundY - 36 * s, 17 * s, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      if (styleId === 5) ctx.restore();
+
+      // 4. Sandstone Courtyard Walkway (1.0x ground scroll matched to footsteps)
+      const gndCol = styleId === 4 ? '#131a24' :
+                     styleId === 8 ? '#f5f0dc' :
+                     styleId === 3 ? '#b57b52' :
+                     styleId === 7 ? '#c8a96e' : '#d5b27f';
+      ctx.fillStyle = gndCol;
+      ctx.fillRect(0, groundY, W, H - groundY);
+
+      const tileGap = 72 * s;
+      const tileOff = scrollX % tileGap;
+      ctx.strokeStyle = styleId === 4 ? 'rgba(56,189,248,0.22)' :
+                        styleId === 8 ? 'rgba(30,41,59,0.25)' : 'rgba(92, 62, 34, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, groundY); ctx.lineTo(W, groundY); ctx.stroke();
+      for (let x = -tileOff; x < W + tileGap; x += tileGap) {
+        ctx.beginPath(); ctx.moveTo(x, groundY); ctx.lineTo(x - 24 * s, H); ctx.stroke();
+      }
+    }
+
+    // Master Style Renderer for any canvas
+    function renderStyleOnCanvas(canvas, styleId, simTime, isCard) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Respect Style 05's authentic 8 fps stop-motion cadence
+      const t = (styleId === 5) ? Math.floor(simTime * 8) / 8 : simTime;
+      const speedMul = PACE_SPEED[state.pace];
+      const phaseBase = t * 4.2 * speedMul;
+      // Ground scroll speed matched to stride length so feet do not slide
+      const scrollX = t * 62 * speedMul * (Math.min(W / 640, H / 360));
+
+      const groundY = H * 0.81;
+
+      // Style 06 gentle camera push-in
+      ctx.save();
+      if (styleId === 6) {
+        const zoom = 1 + Math.sin(t * 0.6) * 0.025;
+        ctx.translate(W * 0.5, H * 0.5);
+        ctx.scale(zoom, zoom);
+        ctx.translate(-W * 0.5, -H * 0.5);
+      }
+
+      drawCourtyard(ctx, W, H, styleId, scrollX, t, groundY);
+
+      const showTrio = !isCard && state.cast === 'trio';
+      const baseScale = Math.min(W / 640, H / 360) * (isCard ? 1.12 : 1.18);
+      const cx = W * 0.5;
+      const cy = groundY - 92 * baseScale + (styleId === 9 ? -16 * baseScale : 0);
+
+      const outlineCol = (styleId === 1) ? '#5c3d28' :
+                         (styleId === 2) ? '#1e1612' :
+                         (styleId === 10) ? '#000000' : null;
+      const outlineW = (styleId === 1) ? 1.2 :
+                       (styleId === 2) ? 2.0 :
+                       (styleId === 10) ? 2.8 : 0;
+      const rimCol = (styleId === 2 || styleId === 4 || styleId === 7) ? '#ffd27d' : null;
+
+      const list = showTrio ? [CHARS.left, CHARS.lead, CHARS.right] : [CHARS.lead];
+      list.forEach(ch => {
+        const px = cx + ch.xOff * baseScale * 0.75 + (styleId === 5 ? Math.sin(t * 24 + ch.phaseOff) * 1.1 : 0);
+        const py = cy + ch.yOff * baseScale * 0.5;
+        const pose = computePose(phaseBase + ch.phaseOff, ch.scale * baseScale);
+        ctx.save();
+        ctx.translate(px, py);
+        if (styleId === 8) {
+          drawStickWalker(ctx, { ...ch, scale: ch.scale * baseScale }, pose);
+        } else {
+          drawRealisticWalker(ctx, { ...ch, scale: ch.scale * baseScale }, pose, {
+            styleId, outlineCol, outlineW, rimCol,
+            shadowAlpha: styleId === 10 ? 0.55 : 0.28
+          });
+        }
+        ctx.restore();
+      });
+
+      // Style 04 Documentary callout pins
+      if (styleId === 4) {
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = 'rgba(15,23,42,0.88)';
+        ctx.lineWidth = 1.5;
+        const bx = cx + 52 * baseScale, by = cy - 35 * baseScale;
+        ctx.beginPath(); ctx.moveTo(cx + 12 * baseScale, cy - 12 * baseScale); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.fillRect(bx, by - 14, 118, 28); ctx.strokeRect(bx, by - 14, 118, 28);
+        ctx.fillStyle = '#f8fafc'; ctx.font = '600 11px sans-serif';
+        ctx.fillText('STRIDE · CALM PACE', bx + 7, by + 4);
+        ctx.restore();
+      }
+
+      // Style 07 Stained-glass light beams
+      if (styleId === 7) {
+        ctx.save();
+        const beam = ctx.createLinearGradient(0, 0, W * 0.6, groundY);
+        beam.addColorStop(0, 'rgba(212, 175, 55, 0.14)');
+        beam.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+        ctx.fillStyle = beam;
+        ctx.beginPath(); ctx.moveTo(W * 0.15, 0); ctx.lineTo(W * 0.4, 0); ctx.lineTo(W * 0.72, groundY); ctx.lineTo(W * 0.35, groundY); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Style 10 Comic frame border
+      if (styleId === 10) {
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.strokeRect(0, 0, W, H);
+        ctx.strokeStyle = '#000000'; ctx.lineWidth = 4; ctx.strokeRect(6, 6, W - 12, H - 12);
+      }
+
+      ctx.restore();
+    }
+
+    // Build Gallery Cards
+    const galleryEl = document.getElementById('galleryView');
+    const cardCanvases = [];
+    STYLES.forEach(st => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-xl p-2.5 space-y-2 transition-colors cursor-pointer flex flex-col';
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${st.num}</span>
+          <span class="text-xs text-[var(--primary)] font-medium">Expand →</span>
+        </div>
+        <div class="rounded-lg overflow-hidden bg-black/20 flex justify-center">
+          <canvas width="384" height="216" class="w-full h-auto"></canvas>
+        </div>
+        <div class="space-y-0.5">
+          <div class="text-xs font-semibold leading-snug">${st.name}</div>
+          <div class="text-xs text-[var(--muted-foreground)] leading-snug">${st.note}</div>
+        </div>
+      `;
+      const cvs = card.querySelector('canvas');
+      cardCanvases.push({ id: st.id, canvas: cvs });
+      card.addEventListener('click', () => openDetail(st.id, false));
+      galleryEl.appendChild(card);
+    });
+
+    // Populate Selectors
+    const selLeft = document.getElementById('selLeft');
+    const selRight = document.getElementById('selRight');
+    STYLES.forEach(st => {
+      const opt1 = new Option(`${st.num}: ${st.name}`, st.id);
+      const opt2 = new Option(`${st.num}: ${st.name}`, st.id);
+      selLeft.add(opt1);
+      selRight.add(opt2);
+    });
+
+    function syncDetailUI() {
+      const leftSt = STYLES.find(s => s.id === state.leftId);
+      const rightSt = STYLES.find(s => s.id === state.rightId);
+      selLeft.value = state.leftId;
+      selRight.value = state.rightId;
+
+      document.getElementById('titleLeft').textContent = `${leftSt.num}: ${leftSt.name}`;
+      document.getElementById('noteLeft').textContent = leftSt.note;
+      document.getElementById('badgeLeft').textContent = state.framing === 'wide' ? '16:9 Landscape' : '9:16 Mobile';
+
+      document.getElementById('titleRight').textContent = `${rightSt.num}: ${rightSt.name}`;
+      document.getElementById('noteRight').textContent = rightSt.note;
+      document.getElementById('badgeRight').textContent = state.framing === 'wide' ? '16:9 Landscape' : '9:16 Mobile';
+
+      const wrapRight = document.getElementById('wrapRight');
+      const paneRight = document.getElementById('paneRight');
+      const stageGrid = document.getElementById('stageGrid');
+      const btnCmp = document.getElementById('btnToggleCompareMode');
+
+      if (state.compare) {
+        wrapRight.classList.remove('hidden');
+        paneRight.classList.remove('hidden');
+        stageGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3';
+        btnCmp.textContent = 'Single View';
+      } else {
+        wrapRight.classList.add('hidden');
+        paneRight.classList.add('hidden');
+        stageGrid.className = 'grid grid-cols-1 gap-3';
+        btnCmp.textContent = 'Compare Side-by-Side';
+      }
+
+      const [cw, ch] = state.framing === 'wide' ? [768, 432] : [360, 640];
+      ['canvasLeft', 'canvasRight'].forEach(id => {
+        const c = document.getElementById(id);
+        c.width = cw; c.height = ch;
+      });
+    }
+
+    function openDetail(id, compareMode) {
+      state.view = 'detail';
+      state.leftId = id;
+      state.compare = compareMode;
+      document.getElementById('galleryView').classList.add('hidden');
+      document.getElementById('detailView').classList.remove('hidden');
+      syncDetailUI();
+    }
+
+    function openGallery() {
+      state.view = 'gallery';
+      document.getElementById('detailView').classList.add('hidden');
+      document.getElementById('galleryView').classList.remove('hidden');
+    }
+
+    // Wire Controls
+    document.getElementById('btnGallery').addEventListener('click', openGallery);
+    document.getElementById('btnBack').addEventListener('click', openGallery);
+    document.getElementById('btnCompare').addEventListener('click', () => openDetail(state.leftId, true));
+    document.getElementById('btnToggleCompareMode').addEventListener('click', () => { state.compare = !state.compare; syncDetailUI(); });
+    selLeft.addEventListener('change', e => { state.leftId = +e.target.value; syncDetailUI(); });
+    selRight.addEventListener('change', e => { state.rightId = +e.target.value; syncDetailUI(); });
+
+    document.getElementById('btnPlay').addEventListener('click', e => {
+      state.playing = !state.playing;
+      e.target.textContent = state.playing ? 'Pause' : 'Play';
+    });
+    document.getElementById('chkSlowMo').addEventListener('change', e => { state.slowMo = e.target.checked; });
+
+    function bindButtonGroup(groupId, attr, key, cb) {
+      const grp = document.getElementById(groupId);
+      grp.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[key] = btn.getAttribute(attr);
+          grp.querySelectorAll('button').forEach(b => {
+            b.className = b === btn
+              ? 'px-2.5 py-1 bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+              : 'px-2.5 py-1 bg-[var(--card)] hover:bg-[var(--secondary)] cursor-pointer';
+          });
+          if (cb) cb();
+        });
+      });
+    }
+    bindButtonGroup('paceGroup', 'data-pace', 'pace');
+    bindButtonGroup('castGroup', 'data-cast', 'cast');
+    bindButtonGroup('frameGroup', 'data-frame', 'framing', () => {
+      if (state.view === 'detail') syncDetailUI();
+    });
+
+    // Animation Loop
+    function tick(now) {
+      const dt = Math.min(0.05, (now - state.lastTs) / 1000);
+      state.lastTs = now;
+      if (state.playing) {
+        state.simTime += dt * (state.slowMo ? 0.35 : 1.0);
+      }
+
+      if (state.view === 'gallery') {
+        cardCanvases.forEach(({ id, canvas }) => renderStyleOnCanvas(canvas, id, state.simTime, true));
+      } else {
+        renderStyleOnCanvas(document.getElementById('canvasLeft'), state.leftId, state.simTime, false);
+        if (state.compare) {
+          renderStyleOnCanvas(document.getElementById('canvasRight'), state.rightId, state.simTime, false);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
