@@ -15,3 +15,20 @@ Islamic Creators Group Chat (GC) mein judne ke liye hamari ID (`@islamiccreators
 
 ## Hashtags
 #GoogleAntigravity #IslamicReels #AIReels #IslamicContentCreator #SarvamAI #IslamicCreatorsGC #FacelessReels #HindiIslamicVideo #QuranAndHadith #LinkInBio
+
+## 15 SEO Keywords
+how to make islamic videos for instagram using ai
+google antigravity islamic reels tutorial
+ai se islamic reels kaise banaye
+faceless islamic reels without camera
+sarvam ai hindi voiceover for reels
+islamic content creator ai workflow
+bina face dikhaye islamic video kaise banaye
+hadith story reel script using ai
+quranic video editing with google antigravity
+app ui motion graphics islamic reel
+no music islamic reels with voiceover
+viral islamic shorts and reels tips
+hindi urdu ai voiceover islamic video
+islamic creators group chat india
+instagram reels growth for muslim creators
