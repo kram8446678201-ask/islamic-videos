@@ -11,6 +11,7 @@ A curated series of **9:16 vertical (`1080×1920`, `24 fps`)** authentic Hadith 
 | **05** | Ghaar Mein Phanse Teen Musafir | *Sahih al-Bukhari 2272* | Shadow Puppetry | 55.3s | [MP4 (4.1 MB)](ep05-ghaar-mein-teen-musafir/ep05-ghaar-mein-teen-musafir.mp4) | [SRT](ep05-ghaar-mein-teen-musafir/ep05-ghaar-mein-teen-musafir.srt) |
 | **06** | Khajoor Ke Tane Ka Rona | *Sahih al-Bukhari 3584* | Gilded Illumination | 56.8s | [MP4 (9.5 MB)](ep06-khajoor-ke-tane-ka-rona/ep06-khajoor-ke-tane-ka-rona.mp4) | [SRT](ep06-khajoor-ke-tane-ka-rona/ep06-khajoor-ke-tane-ka-rona.srt) |
 | **07** | 1000 Dinar Aur Lakdi Ka Qissa | *Sahih al-Bukhari 2291* | Blender 3D Stylized (EEVEE) | 67.2s | [MP4 (20.2 MB)](ep07-1000-dinar-aur-lakdi/ep07-1000-dinar-aur-lakdi.mp4) | [SRT](ep07-1000-dinar-aur-lakdi/ep07-1000-dinar-aur-lakdi.srt) |
+| **08** | Baadal Ko Hukm — Kisan Ka Baagh | *Sahih Muslim 2984a* | Blender 3D Stylized (EEVEE) | 66.4s | [MP4 (19.5 MB)](ep08-baadal-aur-kisan-ka-baagh/ep08-baadal-aur-kisan-ka-baagh.mp4) | [SRT](ep08-baadal-aur-kisan-ka-baagh/ep08-baadal-aur-kisan-ka-baagh.srt) |
 
 ## How to Download
 Click any MP4 link above → click **"Download raw file"** (or **View raw**) to save directly to your phone or PC.
